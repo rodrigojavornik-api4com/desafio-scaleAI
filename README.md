@@ -82,7 +82,71 @@ erDiagram
     }
 ```
 
-## Setup
+## Rodar localmente — guia rápido
+
+### Pré-requisitos
+
+- [uv](https://docs.astral.sh/uv/)
+- Uma chave da API da OpenAI com acesso ao modelo definido no desafio
+- A pasta de dados disponibilizada pelos organizadores
+
+### 1. Clone e dependências
+
+```sh
+git clone git@github.com:rodrigojavornik-api4com/desafio-scaleAI.git
+cd desafio-scaleAI
+uv sync
+```
+
+O `uv` instala a versão de Python compatível automaticamente.
+
+### 2. Configure a chave
+
+```sh
+cp .env.example .env
+```
+
+Edite o arquivo `.env` e preencha apenas:
+
+```env
+OPENAI_API_KEY=sk-...
+```
+
+> Nunca versione ou compartilhe esse arquivo.
+
+### 3. Instale o dataset
+
+Baixe a pasta `data/` pelo link abaixo e coloque-a na raiz do repositório.
+Ao final, a estrutura mínima deve ser:
+
+```text
+data/
+├── chroma/
+├── filmes.sqlite
+└── roteiros/
+```
+
+### 4. Faça um teste rápido
+
+```sh
+uv run python agents/agente_desafio.py "Quantos filmes dirigidos por Christopher Nolan existem no banco de dados?"
+```
+
+O resultado esperado é uma resposta com o valor `8` e o trace da chamada SQL.
+
+### 5. Meça ou gere a submissão
+
+```sh
+uv run python eval.py --split mini      # 28 perguntas, iteração rápida
+uv run python eval.py                   # 84 perguntas, benchmark completo
+uv run python scripts/gerar_predict.py  # gera predict.json
+```
+
+Os resultados de referência do MVP estão em
+[`docs/relatorio-mvp.md`](docs/relatorio-mvp.md) e no
+[`relatório visual HTML`](docs/relatorio-mvp.html).
+
+## Setup detalhado
 
 Requer [uv](https://docs.astral.sh/uv/).
 

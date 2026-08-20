@@ -5,6 +5,7 @@ O indice ja vem construido em data/chroma/. Para reconstruir:
 """
 
 import argparse
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -17,6 +18,11 @@ COLECAO = "roteiros"
 # Os roteiros estao em ingles e as consultas devem ser feitas em ingles (o
 # agente traduz). bge-small-en-v1.5: 384d, ONNX, roda local sem GPU nem API.
 MODELO_EMBEDDING = "BAAI/bge-small-en-v1.5"
+PALAVRAS_COMUNS = {
+    "about", "after", "along", "before", "between", "does", "film", "from",
+    "into", "movie", "scene", "script", "that", "the", "then", "this",
+    "what", "when", "where", "which", "with", "whose",
+}
 
 
 class FastEmbed(EmbeddingFunction):
@@ -51,10 +57,11 @@ def buscar(consulta: str, k: int = 5, filme: str | None = None,
            chroma_dir: Path = CHROMA_DIR) -> list[dict]:
     """Busca semantica nos roteiros. `filme` restringe a um titulo exato."""
     where = {"filme": filme} if filme else None
-    r = colecao(chroma_dir).query(query_texts=[consulta], n_results=k, where=where)
-    saida = []
+    col = colecao(chroma_dir)
+    r = col.query(query_texts=[consulta], n_results=k, where=where)
+    semanticos = []
     for texto, meta, dist in zip(r["documents"][0], r["metadatas"][0], r["distances"][0]):
-        saida.append(
+        semanticos.append(
             {
                 "texto": texto,
                 "filme_id": meta.get("filme_id"),
@@ -65,7 +72,53 @@ def buscar(consulta: str, k: int = 5, filme: str | None = None,
                 "score": round(1 - dist, 4),
             }
         )
-    return saida
+
+    # A busca vetorial pode perder detalhes literais (nomes em letreiros, tatuagens,
+    # objetos). Com um filme ja identificado, o universo e pequeno o bastante para
+    # complementar o ranking com coincidencia lexical, sem trocar o embedding.
+    if not filme:
+        return semanticos
+
+    termos = [
+        termo for termo in re.findall(r"[a-z0-9]{3,}", consulta.casefold())
+        if termo not in PALAVRAS_COMUNS
+    ]
+    if not termos:
+        return semanticos
+
+    todos = col.get(where=where, include=["documents", "metadatas"])
+    lexicos: list[tuple[int, dict]] = []
+    for texto, meta in zip(todos["documents"], todos["metadatas"]):
+        texto_normalizado = texto.casefold()
+        acertos = sum(termo in texto_normalizado for termo in termos)
+        if acertos >= 2:
+            lexicos.append(
+                (
+                    acertos,
+                    {
+                        "texto": texto,
+                        "filme_id": meta.get("filme_id"),
+                        "filme": meta["filme"],
+                        "ano": meta["ano"],
+                        "cena": meta["cena"],
+                        "personagens": meta.get("personagens", ""),
+                        "score": round(acertos / len(termos), 4),
+                    },
+                )
+            )
+
+    lexicos.sort(key=lambda item: item[0], reverse=True)
+    saida: list[dict] = []
+    vistos: set[str] = set()
+    for _, item in lexicos:
+        if item["texto"] not in vistos:
+            saida.append(item)
+            vistos.add(item["texto"])
+    for item in semanticos:
+        if item["texto"] not in vistos:
+            saida.append(item)
+            vistos.add(item["texto"])
+    return saida[:k]
 
 
 LARGURAS_TABELA = {

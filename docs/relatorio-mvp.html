@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desafio Cinema — Relatório do MVP</title>
+  <style>
+    :root {
+      --ink: #162033;
+      --muted: #5c687d;
+      --paper: #f6f8fc;
+      --card: #ffffff;
+      --line: #dce3ee;
+      --navy: #17395c;
+      --blue: #2576d2;
+      --teal: #00a58a;
+      --green: #198754;
+      --amber: #c87b00;
+      --soft-blue: #eaf3ff;
+      --soft-green: #e9f8f1;
+      --shadow: 0 12px 30px rgba(22, 32, 51, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .hero {
+      color: white;
+      background: radial-gradient(circle at 85% 15%, #2c83df 0, transparent 28%), linear-gradient(135deg, #102a45, #1b5484);
+      padding: 72px 0 56px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+      color: #cce7ff;
+      font-size: .77rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #6de6c8; box-shadow: 0 0 0 5px rgba(109, 230, 200, .17); }
+    h1 { max-width: 800px; margin: 0; font-size: clamp(2.2rem, 5vw, 4.5rem); line-height: 1.03; letter-spacing: -.055em; }
+    .lede { max-width: 690px; margin: 22px 0 0; color: #e1effb; font-size: clamp(1.05rem, 2vw, 1.28rem); }
+    .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+    .pill { border: 1px solid rgba(255,255,255,.22); border-radius: 100px; padding: 7px 12px; color: #ecf7ff; font-size: .85rem; }
+    nav { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.94); backdrop-filter: blur(9px); }
+    nav .wrap { display: flex; gap: 18px; overflow-x: auto; padding: 12px 0; }
+    nav a { color: var(--muted); font-size: .86rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    nav a:hover { color: var(--blue); }
+    main { padding: 42px 0 64px; }
+    section { margin: 0 0 48px; scroll-margin-top: 64px; }
+    h2 { margin: 0 0 8px; font-size: clamp(1.55rem, 2.6vw, 2.2rem); letter-spacing: -.04em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; }
+    .section-intro { max-width: 720px; margin: 0 0 22px; color: var(--muted); }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .metric {
+      min-height: 148px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .metric .value { display: block; margin-bottom: 5px; color: var(--navy); font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 850; letter-spacing: -.06em; }
+    .metric .label { color: var(--muted); font-size: .88rem; font-weight: 650; }
+    .metric.highlight { color: white; border-color: #146eaf; background: linear-gradient(140deg, #126cae, #0b9b86); }
+    .metric.highlight .value, .metric.highlight .label { color: white; }
+    .metric.highlight .label { color: #dffcf4; }
+    .panel { padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .problem { border-left: 5px solid var(--amber); }
+    .solution { border-left: 5px solid var(--teal); }
+    .label { margin: 0 0 8px; color: var(--muted); font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .panel p:last-child { margin-bottom: 0; }
+    .result-table { width: 100%; border-collapse: collapse; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+    .result-table th, .result-table td { padding: 16px 18px; text-align: left; border-bottom: 1px solid var(--line); }
+    .result-table th { color: var(--muted); background: #f9fbfe; font-size: .78rem; letter-spacing: .07em; text-transform: uppercase; }
+    .result-table tr:last-child td { border-bottom: 0; }
+    .result-table .selected { background: var(--soft-green); font-weight: 800; }
+    .score { color: var(--green); font-size: 1.12rem; font-weight: 850; }
+    .bars { display: grid; gap: 13px; margin-top: 18px; }
+    .bar-row { display: grid; grid-template-columns: 105px 1fr 65px; align-items: center; gap: 10px; font-size: .9rem; }
+    .track { height: 12px; overflow: hidden; border-radius: 99px; background: #e8eef6; }
+    .fill { height: 100%; border-radius: inherit; background: var(--blue); }
+    .fill.final { background: linear-gradient(90deg, var(--teal), var(--green)); }
+    .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: center; }
+    .flow-card { min-height: 110px; display: grid; place-items: center; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); text-align: center; font-size: .9rem; font-weight: 750; }
+    .flow-card strong { display: block; color: var(--blue); font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; }
+    .flow-arrow { display: grid; place-items: center; color: var(--blue); font-size: 1.5rem; font-weight: 900; }
+    .changes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .change { padding: 20px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+    .change .number { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 14px; color: white; border-radius: 50%; background: var(--blue); font-size: .83rem; font-weight: 850; }
+    .change p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .callout { padding: 22px 24px; border-radius: 16px; background: var(--soft-blue); border: 1px solid #cfe5ff; }
+    .callout strong { color: var(--navy); }
+    .talk { display: grid; grid-template-columns: 54px 1fr; gap: 16px; }
+    .minutes { display: grid; place-items: center; width: 48px; height: 48px; color: white; border-radius: 14px; background: var(--navy); font-size: .84rem; font-weight: 850; }
+    .talk-item { padding: 0 0 20px; border-bottom: 1px solid var(--line); }
+    .talk-item:last-child { padding-bottom: 0; border-bottom: 0; }
+    .talk-item p { margin: 5px 0 0; color: var(--muted); }
+    .checklist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; padding: 0; margin: 0; list-style: none; }
+    .checklist li::before { content: "✓"; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 9px; border-radius: 50%; color: white; background: var(--green); font-size: .78rem; font-weight: 900; }
+    .artifact { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    .artifact p { margin: 0; color: var(--muted); font-size: .9rem; }
+    code { padding: 2px 5px; border-radius: 5px; color: #17446f; background: #eaf3ff; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .86em; }
+    footer { padding: 28px 0; color: var(--muted); border-top: 1px solid var(--line); font-size: .85rem; }
+    @media (max-width: 800px) {
+      .metrics, .changes { grid-template-columns: repeat(2, 1fr); }
+      .flow { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); }
+    }
+    @media (max-width: 580px) {
+      .wrap { width: min(100% - 28px, 1120px); }
+      .hero { padding: 54px 0 42px; }
+      .metrics, .split, .changes, .checklist { grid-template-columns: 1fr; }
+      .result-table th, .result-table td { padding: 12px; }
+      .result-table th:nth-child(3), .result-table td:nth-child(3) { display: none; }
+      .bar-row { grid-template-columns: 88px 1fr 52px; }
+    }
+    @media print {
+      body { background: white; }
+      nav { display: none; }
+      .hero { padding: 42px 0; }
+      section { break-inside: avoid; }
+      .metric, .result-table, .panel { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><span class="dot"></span> Relatório de apresentação</p>
+      <h1>Desafio Cinema<br>Agente de IA — MVP</h1>
+      <p class="lede">Como elevamos a acurácia de um agente de perguntas sobre filmes sem trocar o modelo nem o embedding.</p>
+      <div class="pills">
+        <span class="pill">Modelo preservado</span>
+        <span class="pill">RAG + SQL</span>
+        <span class="pill">Resultado validado</span>
+      </div>
+    </div>
+  </header>
+
+  <nav aria-label="Navegação do relatório">
+    <div class="wrap">
+      <a href="#resultado">Resultado</a>
+      <a href="#desafio">Desafio</a>
+      <a href="#solucao">Solução</a>
+      <a href="#metricas">Métricas</a>
+      <a href="#roteiro">Roteiro de apresentação</a>
+      <a href="#entrega">Entrega</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section id="resultado">
+      <p class="eyebrow" style="color: var(--blue)">Em uma frase</p>
+      <h2>O MVP saiu de 27,4% para 75,0% de acurácia.</h2>
+      <p class="section-intro">A maior parte do ganho veio de remover falhas de execução e tornar a busca mais precisa — não de trocar tecnologia.</p>
+      <div class="metrics">
+        <article class="metric">
+          <span class="value">27,4%</span>
+          <span class="label">baseline completo<br>23 acertos em 84</span>
+        </article>
+        <article class="metric highlight">
+          <span class="value">75,0%</span>
+          <span class="label">MVP completo<br>63 acertos em 84</span>
+        </article>
+        <article class="metric">
+          <span class="value">+47,6 pp</span>
+          <span class="label">ganho absoluto<br>de acurácia</span>
+        </article>
+        <article class="metric">
+          <span class="value">85/85</span>
+          <span class="label">predições geradas<br>para submissão</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="desafio">
+      <h2>O desafio, sem jargão</h2>
+      <div class="split">
+        <article class="panel problem">
+          <p class="label">Ponto de partida</p>
+          <h3>O agente errava mesmo tendo os dados certos.</h3>
+          <p>Ele precisava decidir entre consultar uma base SQL para dados objetivos e procurar roteiros para cenas e diálogos.</p>
+        </article>
+        <article class="panel solution">
+          <p class="label">Objetivo</p>
+          <h3>Melhorar a resposta, preservando as regras.</h3>
+          <p>O modelo GPT-5.4 Mini, o embedding e a assinatura pública do agente não foram alterados.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="solucao">
+      <h2>Como a solução funciona</h2>
+      <p class="section-intro">O agente recebe uma pergunta, escolhe a fonte certa e devolve uma resposta curta em português.</p>
+      <div class="flow" aria-label="Fluxo do agente">
+        <div class="flow-card"><strong>1. Entrada</strong>Pergunta sobre cinema</div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-card"><strong>2. Decisão</strong>SQL ou roteiro?</div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-card"><strong>3. Evidência</strong>Banco ou trechos relevantes</div>
+      </div>
+      <div class="flow" style="grid-template-columns: 1fr 54px 1fr; max-width: 520px; margin: 10px auto 0;">
+        <div class="flow-card"><strong>4. Síntese</strong>Confere as evidências</div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-card"><strong>5. Saída</strong>Resposta direta + trace</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>O que foi corrigido</h2>
+      <div class="changes">
+        <article class="change">
+          <div class="number">1</div>
+          <h3>Limite de execução</h3>
+          <p>O limite de 3 requisições interrompia 56 perguntas. Ele foi ampliado para permitir o ciclo normal de consulta e resposta.</p>
+        </article>
+        <article class="change">
+          <div class="number">2</div>
+          <h3>SQL completo</h3>
+          <p>Consultas deixaram de devolver só a primeira linha. Isso habilitou rankings, listas e respostas com mais de uma parte.</p>
+        </article>
+        <article class="change">
+          <div class="number">3</div>
+          <h3>Roteamento claro</h3>
+          <p>O agente passou a receber o schema do banco e regras explícitas para escolher SQL, roteiro ou ambos.</p>
+        </article>
+        <article class="change">
+          <div class="number">4</div>
+          <h3>Top-k real</h3>
+          <p>A ferramenta de roteiros passou a respeitar a quantidade de trechos solicitada e o filtro por filme.</p>
+        </article>
+        <article class="change">
+          <div class="number">5</div>
+          <h3>Busca híbrida</h3>
+          <p>Quando o filme é conhecido, a busca combina semântica com termos literais — útil para nomes, objetos e frases exatas.</p>
+        </article>
+        <article class="change">
+          <div class="number">6</div>
+          <h3>Avaliador local</h3>
+          <p>O benchmark mini foi ajustado para aceitar perguntas sem o campo opcional de categoria, permitindo medir o agente.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="metricas">
+      <h2>Resultados por versão</h2>
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>Versão</th>
+            <th>Mini (28)</th>
+            <th>Completo (84)</th>
+            <th>Leitura</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Baseline</td>
+            <td>10 / 28 · 35,7%</td>
+            <td>23 / 84 · 27,4%</td>
+            <td>Falhas de limite dominavam o resultado.</td>
+          </tr>
+          <tr>
+            <td>v1</td>
+            <td>18 / 28 · 64,3%</td>
+            <td>58 / 84 · 69,0%</td>
+            <td>SQL e roteamento corrigidos.</td>
+          </tr>
+          <tr class="selected">
+            <td>MVP final · v2</td>
+            <td class="score">20 / 28 · 71,4%</td>
+            <td class="score">63 / 84 · 75,0%</td>
+            <td>Busca híbrida adicionada e validada.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="bars" aria-label="Comparação de acurácia completa">
+        <div class="bar-row"><strong>Baseline</strong><div class="track"><div class="fill" style="width:27.4%"></div></div><span>27,4%</span></div>
+        <div class="bar-row"><strong>v1</strong><div class="track"><div class="fill" style="width:69%"></div></div><span>69,0%</span></div>
+        <div class="bar-row"><strong>v2 final</strong><div class="track"><div class="fill final" style="width:75%"></div></div><span>75,0%</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="callout">
+        <strong>Mensagem principal para a apresentação:</strong>
+        o ganho não veio de “colocar um modelo maior”; veio de garantir que o agente usasse corretamente as ferramentas e encontrasse a evidência certa.
+      </div>
+    </section>
+
+    <section id="roteiro">
+      <h2>Roteiro de apresentação — 4 minutos</h2>
+      <p class="section-intro">Pode ser seguido por qualquer pessoa do time.</p>
+      <div class="panel">
+        <div class="talk">
+          <div class="minutes">0:00</div>
+          <div class="talk-item"><h3>Contexto</h3><p>“O desafio era melhorar um agente de cinema sem trocar o modelo. Ele responde usando dados SQL e roteiros de filmes.”</p></div>
+        </div>
+        <div class="talk">
+          <div class="minutes">0:40</div>
+          <div class="talk-item"><h3>Problema encontrado</h3><p>“O baseline ficou em 27,4%. Descobrimos que 56 perguntas sequer concluíam por causa de um limite técnico de requisições.”</p></div>
+        </div>
+        <div class="talk">
+          <div class="minutes">1:25</div>
+          <div class="talk-item"><h3>Intervenções</h3><p>“Corrigimos o fluxo de SQL, explicamos o schema ao agente e melhoramos a busca nos roteiros com uma camada lexical.”</p></div>
+        </div>
+        <div class="talk">
+          <div class="minutes">2:20</div>
+          <div class="talk-item"><h3>Resultado</h3><p>“A acurácia completa chegou a 75,0%, um ganho de 47,6 pontos percentuais. O mini também subiu de 35,7% para 71,4%.”</p></div>
+        </div>
+        <div class="talk">
+          <div class="minutes">3:10</div>
+          <div class="talk-item"><h3>Fechamento</h3><p>“A submissão contém 85 predições validadas. Mantivemos todas as restrições do desafio e deixamos os resultados reproduzíveis.”</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="entrega">
+      <h2>Checklist de entrega</h2>
+      <div class="panel">
+        <ul class="checklist">
+          <li>Modelo original preservado</li>
+          <li>Embedding original preservado</li>
+          <li>Contrato público preservado</li>
+          <li>Sem respostas hardcoded</li>
+          <li>Benchmark mini e completo executados</li>
+          <li>Predições completas e validadas</li>
+        </ul>
+      </div>
+      <div class="artifact" style="margin-top: 16px">
+        <div>
+          <h3>Arquivo de submissão</h3>
+          <p><code>predict.json</code> contém 85 respostas. Renomeie-o para <code>NOMEDAEQUIPE_predict.json</code> antes do upload.</p>
+        </div>
+        <strong style="color: var(--green)">Pronto</strong>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">Desafio Cinema — relatório do MVP · Dados de benchmark preservados em <code>resultados/</code> e <code>traces/</code>.</div>
+  </footer>
+</body>
+</html>
